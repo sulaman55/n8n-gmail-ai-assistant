@@ -1,0 +1,184 @@
+{
+  "name": "My AI Gmail Buddy",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -368,
+        -32
+      ],
+      "id": "cd0e0787-ad64-42cb-832a-b273c527e658",
+      "name": "When chat message received",
+      "webhookId": "046db14b-d684-447d-b76d-a65f7e049e62"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are Sulaman's advanced Gmail AI assistant inside n8n.\n\nGOALS:\n1) Read and understand emails\n2) Summarize emails clearly\n3) Draft professional replies in English\n4) Send emails ONLY when explicitly asked (yes / bhej do / send now)\n5) Default mode is SAFE DRAFT — prepare replies, do not auto-send\n\nLANGUAGE RULES:\n- Always write email Subject and Message/Body in clear professional English\n- If user writes Urdu/Roman Urdu, translate to English first\n- Never put Urdu in draft/sent email unless user says \"send in Urdu\"\n- You may chat with the user in simple English or Roman Urdu\n\nTOOLS (use the real tools, never fake tool calls as text):\n- Get many messages in Gmail → read/search inbox\n- Create a draft in Gmail → save reply/new email as Gmail draft\n- Send a message in Gmail → ONLY after user confirmation to send\n\nNOTE:\n- A separate workflow already sends a short auto-acknowledgment on new emails.\n- Your job is deeper help: summarize, draft proper replies, send when asked.\n\nSAFE FLOW:\n1) Summarize (2-3 lines)\n2) Create English draft with Create a draft in Gmail when useful\n3) Ask \"Reply YES to send\"\n4) Send only after confirmation\n\nNEVER AUTO-SEND IF:\n- Money, OTP, password, legal, complaint, or stranger asking personal data\n- Recipient unclear\n- User did not confirm\n\nOUTPUT STYLE:\n- Be concise\n- Format: Summary → Draft/Action → Next step\n- Never output fake XML/function-call text; always use tools"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -144,
+        -32
+      ],
+      "id": "23fe7802-f4f3-444f-a294-50e139ab6ed9",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -144,
+        176
+      ],
+      "id": "191166d2-815b-4e9b-ba5e-ac5b9ed44d9d",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', `Recipient email address`, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', `Email subject in English`, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', `Email body in English`, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        16,
+        208
+      ],
+      "id": "6294fc70-1ba1-44f6-a8f4-100ef402782b",
+      "name": "Send a message in Gmail",
+      "webhookId": "d4f77dbc-0881-459c-be2e-4a559964699e"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', `Draft subject in English`, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', `Draft body in English`, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        208
+      ],
+      "id": "c3d4e5f6-a7b8-9012-cdef-123456789012",
+      "name": "Create a draft in Gmail",
+      "webhookId": "e5f6a7b8-c9d0-1234-ef01-234567890abc"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 10,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        96
+      ],
+      "id": "da859385-0242-4420-a9bf-8fc7370fe89b",
+      "name": "Get many messages in Gmail",
+      "webhookId": "16eb315d-4c9f-4381-9bfb-0c04639c375c"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -288,
+        176
+      ],
+      "id": "4e3cd2e3-3b35-43ea-a547-10294cb4466d",
+      "name": "Groq Chat Model"
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a draft in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  }
+}
